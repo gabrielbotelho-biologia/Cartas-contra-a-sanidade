@@ -35,7 +35,7 @@ input{font:inherit;padding:12px;border-radius:10px;border:2px solid rgba(255,255
 .grid .w.toss{animation:toss .42s ease-in forwards}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body><main id="app"></main>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 const W=["Uma diarreia em pleno casamento", "Herpes de presente de aniversário", "Peidar no elevador lotado e culpar o bebê", "Um pau mole na hora H", "Minha sogra pelada", "A porra do boleto", "Caganeira depois do rodízio", "Hemorroida em carne viva", "Um consolo esquecido na casa da vó", "Sífilis de Carnaval", "Um velório com open bar", "Ser corno e o último a saber", "Vomitar no Uber e dar 5 estrelas", "A merda da minha vida", "Cagar no mato sem folha nenhuma", "Uma piroca de 2 cm", "O vibrador da tia", "Uma lipo que deu muito errado", "Morrer engasgado com uma coxinha", "Uma suruba no salão de festas do condomínio", "Um tio bêbado mostrando o saco", "Unha encravada e infeccionada", "Frieira", "Chulé de bota de borracha", "Mijar na piscina", "Doar sangue só pelo lanche", "Um coma alcoólico às três da tarde", "Ficar viúvo e aliviado", "Gonorreia", "Uma ressaca que dura três dias", "Peido molhado", "Pentelho no sabonete", "Um enema de café", "Exame de próstata com o dedo gelado", "Brochar no primeiro encontro", "Um nude com o dedão no meio", "Mandar nude no grupo da família", "Uma camisinha furada", "Gravidez surpresa aos 45", "Morrer sentado na privada", "Uma colonoscopia ao vivo", "Lombriga de estimação", "Sarna caprichada", "Piolho trazido da creche", "O cadáver do meu inimigo", "Herdar só as dívidas do avô", "Cuspir no prato do cliente chato", "Um caralho voador", "Puta que pariu, segunda-feira", "Tomar no cu da vida adulta", "Uma bosta que não desce de jeito nenhum", "Um enterro que virou briga por herança", "Pegar dengue e chikungunya juntas", "Catapora aos 40", "Micose na virilha", "Um corrimento suspeito", "Pedra no rim do tamanho de um ovo", "Um transplante de bunda", "Bafo de onça", "Cecê de academia", "Depilação com cera nas bolas", "Bater uma no banheiro da firma", "Swing com os vizinhos", "Ser enterrado vivo", "Um palhaço de festa com ficha corrida", "O cachorro comendo a própria merda", "Lamber o corrimão do metrô", "Amigo secreto com camisinha usada", "Ejaculação precoce olímpica", "Gemer alto em apartamento de parede fina", "Sexo ruim no motel da BR", "Uma virose que ninguém explica", "Sapinho na boca", "Bunda suada no banco do ônibus", "Chupar o chefe pela promoção", "Um bidê com pressão de bombeiro", "Mijar sangue", "Uma lápide com erro de português", "Cheirar a própria cueca para conferir", "Ressuscitar no meio do velório", "Vender a alma por um iPhone", "Meu ex no Tinder com a minha foto", "Gozar e chorar ao mesmo tempo", "Um fio-terra inesperado", "Peidar durante o parto"];
 const B=["Que porra é essa? ____.", "Minha mãe achou ____ no meu quarto.", "O médico disse que é ____ e não tem cura.", "No meu velório, quero ____.", "O que acabou com meu casamento? ____.", "Fui demitido por justa causa por causa de ____.", "Tudo que eu queria no motel era ____.", "Meu ginecologista ficou em choque com ____.", "O segredo da minha ereção é ____.", "Na ceia de Natal, o tio bêbado só falou de ____.", "Caguei nas calças por causa de ____.", "Meu terapeuta pediu demissão depois de ouvir sobre ____.", "O pior presente do amigo secreto: ____.", "Puta merda, esqueci ____ no Uber.", "O nome da nova DST da moda: ____.", "A vovó morreu por causa de ____.", "Meu crush me bloqueou quando mandei ____.", "Pra salvar o casamento, tentamos ____.", "Sinceramente, foda-se ____.", "O exame deu positivo para ____.", "O que tem na minha aba anônima? ____.", "Fui expulso do condomínio por ____.", "O verdadeiro motivo do divórcio: ____.", "A perícia encontrou no meu cadáver: ____.", "Antes de morrer, quero experimentar ____.", "O pronto-socorro nunca mais vai esquecer ____."];
@@ -53,25 +53,26 @@ function submit(id,c){if(st.ph!=='play'||id===czId()||st.s[id]!=null)return;cons
 function pick(id){if(st.ph!=='judge'||st.s[id]==null)return;const p=st.pl.find(x=>x.id===id);p.sc++;st.win=id;st.ph=p.sc>=st.goal?'end':'result'}
 function next(){st.cz=(st.cz+1)%st.pl.length;st.rd++;newRound();sync()}
 function sync(){if(g&&isHost)g.presence({s:st}).catch(()=>{});render()}
-/* conexão P2P via PeerJS: o anfitrião é o centro da sala */
+/* conexão por servidor MQTT público: todos falam com o servidor, sem ligação direta */
 function joinRoom(name,host){return new Promise((ok,fail)=>{
-  const peer=host?new Peer(name):new Peer(),pres={},conns={};let mine={},list={},cb=()=>{},up=null,done=false;
-  const peers=()=>host?[{peer:peer.id,presence:mine,sameTab:true},...Object.keys(conns).map(id=>({peer:id,presence:pres[id]||{}}))]:Object.entries(list).map(([id,p])=>({peer:id,presence:p,sameTab:id===peer.id}));
-  const cast=()=>{const all={};peers().forEach(p=>all[p.peer]=p.presence);Object.values(conns).forEach(c=>c.open&&c.send(all))};
-  const room={peers,onPeers:f=>cb=f,presence:async o=>{Object.assign(mine,o);if(host)cast();else if(up&&up.open)up.send(mine)}};
-  const timer=setTimeout(()=>{peer.destroy();fail({type:'tempo esgotado'})},20000),ready=()=>{done=true;clearTimeout(timer);ok(room)};
-  peer.on('error',e=>{if(done)return;clearTimeout(timer);peer.destroy();fail(e)});
-  peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()});
-  peer.once('open',()=>{
-    if(host){peer.on('connection',c=>{
-        c.on('open',()=>{conns[c.peer]=c;cast()});
-        c.on('data',d=>{pres[c.peer]=d;cast();cb()});
-        c.on('close',()=>{delete conns[c.peer];delete pres[c.peer];cast();cb()})});ready()}
-    else{up=peer.connect(name,{reliable:true});
-      up.on('open',ready);
-      up.on('data',d=>{list=d;cb()});
-      up.on('close',()=>{list={};cb()})}
-  });
+  const id=host?'H':'g'+Math.random().toString(36).slice(2,10),base='ccs-v2/'+name+'/';
+  const client=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{reconnectPeriod:2000});
+  const pres={},seen={};let mine={},list={},last='',cb=()=>{},done=false,hostSeen=0;
+  const peers=()=>host?[{peer:id,presence:mine,sameTab:true},...Object.keys(pres).map(k=>({peer:k,presence:pres[k]}))]:Object.entries(list).map(([k,v])=>({peer:k,presence:v,sameTab:k===id}));
+  const send=()=>{if(!client.connected)return;
+    if(host){const all={};peers().forEach(p=>all[p.peer]=p.presence);client.publish(base+'h',JSON.stringify(all))}
+    else client.publish(base+'g',JSON.stringify({id,p:mine}))};
+  const room={peers,onPeers:f=>cb=f,presence:async o=>{Object.assign(mine,o);send()}};
+  const timer=setTimeout(()=>{client.end(true);fail({type:host?'servidor indisponível':'sala não respondeu'})},15000);
+  const ready=()=>{if(done)return;done=true;clearTimeout(timer);ok(room)};
+  client.on('connect',()=>client.subscribe(base+(host?'g':'h'),e=>{if(e)return;if(host)ready();send()}));
+  client.on('message',(t,m)=>{let d;try{d=JSON.parse(m.toString())}catch(e){return}
+    if(host){seen[d.id]=Date.now();const j=JSON.stringify(d.p);if(JSON.stringify(pres[d.id])!==j){pres[d.id]=d.p;send();cb()}}
+    else{hostSeen=Date.now();const j=m.toString();if(j!==last){last=j;list=d;cb()}ready()}});
+  setInterval(()=>{const now=Date.now();
+    if(host){let gone=false;for(const k in pres)if(now-seen[k]>45000){delete pres[k];gone=true}if(gone)cb()}
+    else if(done&&last&&now-hostSeen>45000){list={};last='';cb()}
+    send()},2000);
 })}
 /* online */
 async function online(create){
