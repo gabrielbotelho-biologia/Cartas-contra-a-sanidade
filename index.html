@@ -1,0 +1,144 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cartas Contra a Sanidade</title>
+<meta name="claude:search" content="Jogo de cartas de humor ácido e adulto no estilo Cards Against Humanity, em português, para 3 a 10 jogadores. Cada rodada um juiz lê uma carta preta e escolhe a resposta branca mais engraçada. Dá para jogar online com um código de sala ou passando o celular no modo local. Visual de mesa de jogo com feltro verde, moldura de madeira e fichas para os jogadores.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700;800&family=Rye&display=swap" rel="stylesheet">
+<style>:root{--fg:#f3eedf;--mut:#bfd3c2;--card:#fbf8f0;--blk:#141414;--acc:#e8b13a;--felt:#1f5e3b;--wood:#5a3519;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--felt:#174a2e;--wood:#3e2410}}
+:root[data-theme="dark"]{--felt:#174a2e;--wood:#3e2410}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--wood) repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 3px,transparent 3px 22px);color:var(--fg);font:16px/1.45 "Bricolage Grotesque",system-ui,sans-serif;padding:12px}
+main{max-width:820px;margin:0 auto;min-height:calc(100% - 24px);padding:22px 18px 40px;border-radius:28px;background:radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.12),transparent 60%),var(--felt);box-shadow:inset 0 0 60px rgba(0,0,0,.55),0 0 0 6px #2b170a,0 10px 30px rgba(0,0,0,.5)}
+h1{font-family:Rye,Georgia,serif;font-weight:400;font-size:clamp(2rem,8vw,3.4rem);line-height:1;margin:8px 0 18px;color:var(--acc);text-shadow:0 3px 0 rgba(0,0,0,.4)}
+h2{font-family:Rye,Georgia,serif;font-weight:400}
+.c{border-radius:12px;padding:16px;font-weight:700;min-height:130px;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+.b{background:var(--blk);color:#fff;font-size:1.3rem;min-height:160px;max-width:300px;margin:14px auto;transform:rotate(-2deg);border:2px solid #333}
+.w{background:var(--card);color:#111;border:none;cursor:pointer;text-align:left;font:inherit;font-weight:700;width:100%;transition:transform .15s}
+.grid .w:nth-child(odd){transform:rotate(-1.5deg)}.grid .w:nth-child(even){transform:rotate(1.2deg)}
+.grid .w:hover,.grid .w.sel{transform:translateY(-6px) rotate(0)}.w.sel{outline:4px solid var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;margin-top:16px}
+button.btn{font:inherit;font-weight:800;border:none;background:var(--acc);color:#2b170a;padding:12px 20px;border-radius:999px;cursor:pointer;box-shadow:0 4px 0 #8a5d12}
+button.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5d12}
+button.alt{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 2px var(--fg)}button:disabled{opacity:.4;cursor:default}
+input{font:inherit;padding:12px;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.2);color:var(--fg);width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.mut{color:var(--mut)}
+.pl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:12px 0}
+.pl span{width:76px;height:76px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:.8rem;line-height:1.15;background:#b8322f;border:4px dashed #f3eedf;box-shadow:0 4px 0 rgba(0,0,0,.4);overflow:hidden;padding:4px}
+.pl .cz{background:var(--acc);color:#2b170a;border-color:#2b170a}.code{font-family:Rye,Georgia,serif;font-size:2.6rem;letter-spacing:.15em;color:var(--acc)}
+@keyframes deal{from{opacity:0;transform:translateY(-60vh) rotate(25deg) scale(.6)}}
+@keyframes flip{from{transform:rotate(-2deg) rotateY(90deg)}}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.12)}}
+@keyframes toss{to{opacity:0;transform:translateY(-70vh) rotate(-25deg) scale(.7)}}
+.anim .grid .w{animation:deal .55s cubic-bezier(.2,.8,.3,1.2) backwards;animation-delay:calc(var(--i)*70ms)}
+.anim .b{animation:flip .5s ease-out}
+.anim .win,.anim .pl span{animation:pop .6s backwards}
+.grid .w.toss{animation:toss .42s ease-in forwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main id="app"></main>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const W=["Uma diarreia em pleno casamento", "Herpes de presente de aniversário", "Peidar no elevador lotado e culpar o bebê", "Um pau mole na hora H", "Minha sogra pelada", "A porra do boleto", "Caganeira depois do rodízio", "Hemorroida em carne viva", "Um consolo esquecido na casa da vó", "Sífilis de Carnaval", "Um velório com open bar", "Ser corno e o último a saber", "Vomitar no Uber e dar 5 estrelas", "A merda da minha vida", "Cagar no mato sem folha nenhuma", "Uma piroca de 2 cm", "O vibrador da tia", "Uma lipo que deu muito errado", "Morrer engasgado com uma coxinha", "Uma suruba no salão de festas do condomínio", "Um tio bêbado mostrando o saco", "Unha encravada e infeccionada", "Frieira", "Chulé de bota de borracha", "Mijar na piscina", "Doar sangue só pelo lanche", "Um coma alcoólico às três da tarde", "Ficar viúvo e aliviado", "Gonorreia", "Uma ressaca que dura três dias", "Peido molhado", "Pentelho no sabonete", "Um enema de café", "Exame de próstata com o dedo gelado", "Brochar no primeiro encontro", "Um nude com o dedão no meio", "Mandar nude no grupo da família", "Uma camisinha furada", "Gravidez surpresa aos 45", "Morrer sentado na privada", "Uma colonoscopia ao vivo", "Lombriga de estimação", "Sarna caprichada", "Piolho trazido da creche", "O cadáver do meu inimigo", "Herdar só as dívidas do avô", "Cuspir no prato do cliente chato", "Um caralho voador", "Puta que pariu, segunda-feira", "Tomar no cu da vida adulta", "Uma bosta que não desce de jeito nenhum", "Um enterro que virou briga por herança", "Pegar dengue e chikungunya juntas", "Catapora aos 40", "Micose na virilha", "Um corrimento suspeito", "Pedra no rim do tamanho de um ovo", "Um transplante de bunda", "Bafo de onça", "Cecê de academia", "Depilação com cera nas bolas", "Bater uma no banheiro da firma", "Swing com os vizinhos", "Ser enterrado vivo", "Um palhaço de festa com ficha corrida", "O cachorro comendo a própria merda", "Lamber o corrimão do metrô", "Amigo secreto com camisinha usada", "Ejaculação precoce olímpica", "Gemer alto em apartamento de parede fina", "Sexo ruim no motel da BR", "Uma virose que ninguém explica", "Sapinho na boca", "Bunda suada no banco do ônibus", "Chupar o chefe pela promoção", "Um bidê com pressão de bombeiro", "Mijar sangue", "Uma lápide com erro de português", "Cheirar a própria cueca para conferir", "Ressuscitar no meio do velório", "Vender a alma por um iPhone", "Meu ex no Tinder com a minha foto", "Gozar e chorar ao mesmo tempo", "Um fio-terra inesperado", "Peidar durante o parto"];
+const B=["Que porra é essa? ____.", "Minha mãe achou ____ no meu quarto.", "O médico disse que é ____ e não tem cura.", "No meu velório, quero ____.", "O que acabou com meu casamento? ____.", "Fui demitido por justa causa por causa de ____.", "Tudo que eu queria no motel era ____.", "Meu ginecologista ficou em choque com ____.", "O segredo da minha ereção é ____.", "Na ceia de Natal, o tio bêbado só falou de ____.", "Caguei nas calças por causa de ____.", "Meu terapeuta pediu demissão depois de ouvir sobre ____.", "O pior presente do amigo secreto: ____.", "Puta merda, esqueci ____ no Uber.", "O nome da nova DST da moda: ____.", "A vovó morreu por causa de ____.", "Meu crush me bloqueou quando mandei ____.", "Pra salvar o casamento, tentamos ____.", "Sinceramente, foda-se ____.", "O exame deu positivo para ____.", "O que tem na minha aba anônima? ____.", "Fui expulso do condomínio por ____.", "O verdadeiro motivo do divórcio: ____.", "A perícia encontrou no meu cadáver: ____.", "Antes de morrer, quero experimentar ____.", "O pronto-socorro nunca mais vai esquecer ____."];
+{const S=["Uma diarreia explosiva","Um peido silencioso e mortal","Uma crise de herpes","Um vômito de vinho barato","Uma ereção fora de hora","Um nude vazado","Uma briga de bêbados","Uma DST recém-descoberta","Um cagaço monumental","Gemidos altos demais","Um tombo de cara no chão","Uma ressaca assassina","Uma lombriga gigante","Um choro de soluçar","Um palavrão cabeludo","Uma coceira na virilha","Um sutiã voando","Uma cueca furada","Uma calcinha esquecida","Uma ejaculação precoce","Um arroto de cerveja quente","Um caralho desenhado na parede","Uma bunda de fora","Uma pedra no rim","Um bafo de cachaça","Uma cagada na piscina","Um tapa na cara","Um vibrador ligado na bolsa","Uma frieira purulenta","Uma morte muito idiota","Um chifre bem dado","Um exame de fezes trocado","Um mijo no próprio pé","Uma hemorroida estourando","Um corno descobrindo tudo","Uma camisinha usada"],C=["no velório da avó","na missa de sétimo dia","no grupo da família","ao vivo no jornal","no primeiro encontro","na entrevista de emprego","na reunião do Zoom","dentro do Uber","no casamento do ex","na fila do SUS","no motel da BR","no churrasco da firma","no velório do chefe","no meio do sexo","no avião lotado","na academia","no cartório","na ceia de Natal","na formatura","no elevador do prédio","no plantão do pronto-socorro","no Carnaval de Salvador","no banheiro químico","no rodízio de sushi","no consultório do proctologista","na live do Instagram","na delegacia","no enterro do cachorro","durante o parto","na prova da autoescola","no date do Tinder","no discurso de padrinho"];S.forEach(s=>C.forEach(c=>W.push(s+' '+c)))}
+{const P=["No meu velório","Na lua de mel","No exame de próstata","No churrasco da firma","Na delegacia","No motel","No grupo da família","Na ceia de Natal","Na fila do SUS","Na entrevista de emprego","No casamento do meu ex","Na consulta com o proctologista","No primeiro encontro","No velório do chefe","No pronto-socorro","Na terapia de casal","Na reunião de condomínio","No cartório","No avião","Na academia"],T=["{c}, o problema foi ____.","{c}, todo mundo só falava de ____.","{c}, a última coisa que eu esperava era ____.","{c}, o que salvou a noite foi ____.","{c}, chamaram a polícia por causa de ____.","{c}, a pior parte foi ____.","{c}, minha mãe descobriu ____.","{c}, eu levei ____ escondido.","{c}, o cheiro era de ____.","{c}, tive que explicar ____.","{c}, fui flagrado com ____.","{c}, puta que pariu, apareceu ____."];P.forEach(p=>T.forEach(t=>B.push(t.replace('{c}',p))))}
+const $=document.getElementById('app'),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let mode=null,st=null,me='H',isHost=false,g=null,code='',myName='',lt=0,gate=true,sel=null,hostSt=null,sent={};
+/* motor do jogo (host ou local) */
+let wd=[],bd=[];function drawW(){const used=new Set();Object.values(st.h).forEach(h=>h.forEach(x=>used.add(x)));Object.values(st.s).forEach(x=>used.add(x));let c;do{if(!wd.length)wd=shuf(W.map((_,i)=>i));c=wd.pop()}while(used.has(c));return c}
+function newRound(){st.s={};st.ph='play';st.bk=(bd.length?bd:(bd=shuf(B.map((_,i)=>i)))).pop();st.pl.forEach(p=>{const h=st.h[p.id]||(st.h[p.id]=[]);while(h.length<7)h.push(drawW())});lt=0;gate=true}
+function start(){st.h={};st.rd=(st.rd||0)+1;st.cz=0;st.pl.forEach(p=>p.sc=0);newRound();sync()}
+const czId=()=>st.pl[st.cz].id,others=()=>st.pl.filter(p=>p.id!==czId());
+function submit(id,c){if(st.ph!=='play'||id===czId()||st.s[id]!=null)return;const h=st.h[id];if(!h||!h.includes(c))return;st.s[id]=c;h.splice(h.indexOf(c),1);if(others().every(p=>st.s[p.id]!=null)){st.ph='judge';st.o=shuf(Object.keys(st.s))}}
+function pick(id){if(st.ph!=='judge'||st.s[id]==null)return;const p=st.pl.find(x=>x.id===id);p.sc++;st.win=id;st.ph=p.sc>=st.goal?'end':'result'}
+function next(){st.cz=(st.cz+1)%st.pl.length;st.rd++;newRound();sync()}
+function sync(){if(g&&isHost)g.presence({s:st}).catch(()=>{});render()}
+/* conexão P2P via PeerJS: o anfitrião é o centro da sala */
+function joinRoom(name,host){return new Promise((ok,fail)=>{
+  const peer=host?new Peer(name):new Peer(),pres={},conns={};let mine={},list={},cb=()=>{},up=null;
+  const peers=()=>host?[{peer:peer.id,presence:mine,sameTab:true},...Object.keys(conns).map(id=>({peer:id,presence:pres[id]||{}}))]:Object.entries(list).map(([id,p])=>({peer:id,presence:p,sameTab:id===peer.id}));
+  const cast=()=>{const all={};peers().forEach(p=>all[p.peer]=p.presence);Object.values(conns).forEach(c=>c.open&&c.send(all))};
+  const room={peers,onPeers:f=>cb=f,presence:async o=>{Object.assign(mine,o);if(host)cast();else if(up&&up.open)up.send(mine)}};
+  const timer=setTimeout(()=>{peer.destroy();fail()},15000),ready=()=>{clearTimeout(timer);ok(room)};
+  peer.on('error',()=>{clearTimeout(timer);peer.destroy();fail()});
+  peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()});
+  peer.once('open',()=>{
+    if(host){peer.on('connection',c=>{
+        c.on('open',()=>{conns[c.peer]=c;cast()});
+        c.on('data',d=>{pres[c.peer]=d;cast();cb()});
+        c.on('close',()=>{delete conns[c.peer];delete pres[c.peer];cast();cb()})});ready()}
+    else{up=peer.connect(name,{reliable:true});
+      up.on('open',ready);
+      up.on('data',d=>{list=d;cb()});
+      up.on('close',()=>{list={};cb()})}
+  });
+})}
+/* online */
+async function online(create){
+  const n=document.getElementById('nm').value.trim().slice(0,20);if(!n)return alertBox('Digite seu nome.');
+  code=create?Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join(''):document.getElementById('cd').value.trim().toUpperCase();
+  if(!create&&code.length!==4)return alertBox('Código de 4 letras.');
+  myName=n;mode='on';isHost=create;$.innerHTML='<p>Conectando…</p>';
+  try{g=await joinRoom('cah-sanidade-'+code.toLowerCase(),create)}catch(e){mode=null;return alertBox(create?'Não deu para criar a sala. Tente de novo.':'Não achei a sala. Confira o código.')}
+  if(create){st={ph:'lobby',pl:[{id:'H',n,sc:0}],h:{},s:{},goal:5,rd:0};g.presence({n,hst:1,s:st})}else g.presence({n});
+  g.onPeers(onPeers);onPeers();render();
+}
+function onPeers(){
+  const ps=g.peers();const mine=ps.find(p=>p.sameTab);
+  if(isHost){let ch=false;
+    for(const p of ps){if(p.sameTab)continue;const pr=p.presence||{};if(!pr.n)continue;let pl=st.pl.find(x=>x.id===p.peer);
+      if(!pl&&st.ph==='lobby'&&st.pl.length<10){st.pl.push({id:p.peer,n:String(pr.n).slice(0,20),sc:0});ch=true}
+      if(!pl)continue;
+      if(pr.sub&&pr.sub.r===st.rd&&st.s[p.peer]==null&&st.ph==='play'){submit(p.peer,pr.sub.c);ch=true}
+      if(pr.pk&&pr.pk.r===st.rd&&p.peer===czId()&&st.ph==='judge'){pick(pr.pk.id);ch=true}}
+    if(st.ph==='lobby'){const live=new Set(ps.map(p=>p.peer));const b=st.pl.length;st.pl=st.pl.filter(p=>p.id==='H'||live.has(p.id));if(b!==st.pl.length)ch=true}
+    if(ch)sync();
+  }else{if(mine)me=mine.peer;const h=ps.find(p=>p.presence&&p.presence.hst);hostSt=h?h.presence.s:null;st=hostSt;render()}
+}
+/* ações do jogador atual */
+function act(kind,val,go){
+  if(!go){SFX[kind]();const el=document.querySelector('.w.sel');if(el&&kind==='sub'){el.classList.add('toss');return setTimeout(()=>act(kind,val,1),420)}}
+  if(mode==='loc'||isHost){const id=mode==='loc'?curLocal():me;kind==='sub'?submit(id,val):pick(val);if(mode==='loc'){gate=true;if(kind==='sub')lt++}sel=null;sync();return}
+  sent[st.rd+kind]=1;g.presence(kind==='sub'?{sub:{r:st.rd,c:val}}:{pk:{r:st.rd,id:val}});sel=null;render();
+}
+function curLocal(){if(st.ph==='judge')return czId();const o=others();return o[lt]&&o[lt].id}
+/* telas */
+function alertBox(m){render();$.insertAdjacentHTML('afterbegin','<p style="color:var(--acc);font-weight:700">'+E(m)+'</p>')}
+function home(){return `<h1>Cartas Contra a Sanidade</h1><p class="mut">De 3 a 10 jogadores. Um juiz por rodada lê a carta preta; o resto joga a branca mais absurda. Quem chegar a 5 pontos vence.</p>
+<h2>Online</h2><input id="nm" placeholder="Seu nome" maxlength="20"><div class="row"><button class="btn" onclick="online(true)">Criar sala</button><input id="cd" placeholder="Código" maxlength="4" style="width:120px;text-transform:uppercase"><button class="btn alt" onclick="online(false)">Entrar</button></div>
+<p class="mut">Envie o link desta página para os amigos abrirem e digitarem o código.</p>
+<h2>Local (passar o celular)</h2><input id="ln" placeholder="Nomes separados por vírgula: Ana, Beto, Caio"><div class="row"><button class="btn" onclick="local()">Começar</button></div>`}
+function local(){const ns=document.getElementById('ln').value.split(',').map(s=>s.trim().slice(0,20)).filter(Boolean).slice(0,10);if(ns.length<3)return alertBox('Precisa de pelo menos 3 nomes.');mode='loc';st={pl:ns.map((n,i)=>({id:'p'+i,n,sc:0})),h:{},s:{},goal:5};start()}
+const nameOf=id=>{const p=st.pl.find(x=>x.id===id);return p?p.n:'?'};
+const players=()=>`<div class="pl">${st.pl.map(p=>`<span class="${st.ph!=='lobby'&&p.id===czId()?'cz':''}">${E(p.n)}<b>${p.sc}</b></span>`).join('')}</div>`;
+const black=()=>`<div class="c b">${E(B[st.bk])}</div>`;
+function hand(id){return `<div class="grid">${st.h[id].map((c,i)=>`<button class="c w ${sel===c?'sel':''}" style="--i:${i}" onclick="SFX.tick();sel=${c};render()">${E(W[c])}</button>`).join('')}</div><div class="row"><button class="btn" ${sel==null?'disabled':''} onclick="act('sub',sel)">Jogar carta</button></div>`}
+function judge(canPick){return `<div class="grid">${st.o.map((id,i)=>`<button class="c w ${sel===id?'sel':''}" style="--i:${i}" ${canPick?`onclick="SFX.tick();sel='${E(id)}';render()"`:'disabled style="opacity:1"'}>${E(W[st.s[id]])}</button>`).join('')}</div>`+(canPick?`<div class="row"><button class="btn" ${sel==null?'disabled':''} onclick="act('pk',sel)">Escolher vencedora</button></div>`:'<p class="mut">O juiz está escolhendo…</p>')}
+let snd=true,ac=null,lastK='';
+addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}},true);
+function tone(f,d,o={}){if(!snd||!ac)return;const t=ac.currentTime+(o.at||0),os=ac.createOscillator(),gn=ac.createGain();os.type=o.type||'triangle';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);gn.gain.setValueAtTime(o.v||.12,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);os.connect(gn).connect(ac.destination);os.start(t);os.stop(t+d)}
+function swish(at=0,v=.1){if(!snd||!ac)return;const t=ac.currentTime+at,L=.22,n=ac.sampleRate*L|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),gn=ac.createGain();s.buffer=b;f.type='lowpass';f.Q.value=.5;f.frequency.setValueAtTime(1400+Math.random()*400,t);f.frequency.exponentialRampToValueAtTime(350,t+L);gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+.06);gn.gain.exponentialRampToValueAtTime(.0001,t+L);s.connect(f).connect(gn).connect(ac.destination);s.start(t);s.stop(t+L)}
+const SFX={tick(){tone(660,.08,{v:.04,type:'sine'})},deal(){[0,.18,.4].forEach(a=>swish(a,.07))},sub(){swish(0,.12);tone(140,.18,{at:.12,to:80,v:.12,type:'sine'})},pk(){tone(520,.15,{v:.06,type:'sine'})},flip(){swish(0,.1)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.25,{at:i*.1,v:.12}))},end(){[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,{at:i*.12,v:.12,type:'square'}));tone(90,.6,{at:.85,type:'sawtooth',to:45,v:.22})}};
+function sfx(ph){const m={play:SFX.deal,judge:SFX.flip,result:SFX.win,end:SFX.end}[ph];if(m)m()}
+function render(){
+  if(!mode){$.innerHTML=home();return}
+  if(!st){$.innerHTML=`<h1>Sala ${E(code)}</h1><p class="mut">Esperando o anfitrião… Se demorar, confira o código.</p>`;return}
+  const head=`<div class="row" style="justify-content:space-between"><b>${mode==='on'?'Sala '+E(code):'Modo local'}${st.rd?' · Rodada '+st.rd:''}</b><span class="row" style="margin:0"><button class="btn alt" aria-label="Som" onclick="snd=!snd;render()">${snd?'🔊':'🔇'}</button><button class="btn alt" onclick="location.reload()">Sair</button></span></div>`;
+  if(st.ph==='lobby'){$.innerHTML=head+`<p>Código da sala</p><div class="code">${E(code)}</div>${players()}<p class="mut">${st.pl.length}/10 jogadores</p>`+(isHost?`<button class="btn" ${st.pl.length<3?'disabled':''} onclick="start()">Começar partida</button>`:'<p class="mut">Aguardando o anfitrião começar.</p>');return}
+  let body=players()+black();
+  if(st.ph==='play'){
+    if(mode==='loc'){const id=curLocal();body+=gate?`<p>Passe o celular para <b>${E(nameOf(id))}</b>.</p><button class="btn" onclick="gate=false;render()">Sou ${E(nameOf(id))}, mostrar cartas</button>`:hand(id)}
+    else if(me===czId())body+=`<p>Você é o juiz. Espere as respostas (${Object.keys(st.s).length}/${others().length}).</p>`;
+    else if(st.s[me]!=null||sent[st.rd+'sub'])body+=`<p class="mut">Carta enviada. Esperando os outros (${Object.keys(st.s).length}/${others().length}).</p>`;
+    else if(st.h[me])body+=hand(me);else body+='<p class="mut">Você entra na próxima partida.</p>';
+  }else if(st.ph==='judge'){
+    if(mode==='loc')body+=gate?`<p>Passe para o juiz, <b>${E(nameOf(czId()))}</b>.</p><button class="btn" onclick="gate=false;render()">Mostrar respostas</button>`:judge(true);
+    else body+=judge(me===czId()&&!sent[st.rd+'pk']);
+  }else{const fin=st.ph==='end';
+    body+=`<div class="c w win" style="margin-top:10px;cursor:default">${E(W[st.s[st.win]])}</div><h2>${E(nameOf(st.win))} ${fin?'venceu a partida!':'leva o ponto.'}</h2>`;
+    if(mode==='loc'||isHost)body+=fin?`<button class="btn" onclick="start()">Jogar de novo</button>`:`<button class="btn" onclick="next()">Próxima rodada</button>`;else body+='<p class="mut">Esperando o anfitrião.</p>';}
+  const k=st.ph+st.rd+gate,an=k!==lastK;$.classList.toggle('anim',an);if(an){lastK=k;sfx(st.ph)}
+  $.innerHTML=head+body;
+}
+render();
+</script></body></html>
