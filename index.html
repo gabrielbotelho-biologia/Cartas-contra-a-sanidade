@@ -55,12 +55,12 @@ function next(){st.cz=(st.cz+1)%st.pl.length;st.rd++;newRound();sync()}
 function sync(){if(g&&isHost)g.presence({s:st}).catch(()=>{});render()}
 /* conexão P2P via PeerJS: o anfitrião é o centro da sala */
 function joinRoom(name,host){return new Promise((ok,fail)=>{
-  const peer=host?new Peer(name):new Peer(),pres={},conns={};let mine={},list={},cb=()=>{},up=null;
+  const peer=host?new Peer(name):new Peer(),pres={},conns={};let mine={},list={},cb=()=>{},up=null,done=false;
   const peers=()=>host?[{peer:peer.id,presence:mine,sameTab:true},...Object.keys(conns).map(id=>({peer:id,presence:pres[id]||{}}))]:Object.entries(list).map(([id,p])=>({peer:id,presence:p,sameTab:id===peer.id}));
   const cast=()=>{const all={};peers().forEach(p=>all[p.peer]=p.presence);Object.values(conns).forEach(c=>c.open&&c.send(all))};
   const room={peers,onPeers:f=>cb=f,presence:async o=>{Object.assign(mine,o);if(host)cast();else if(up&&up.open)up.send(mine)}};
-  const timer=setTimeout(()=>{peer.destroy();fail()},15000),ready=()=>{clearTimeout(timer);ok(room)};
-  peer.on('error',()=>{clearTimeout(timer);peer.destroy();fail()});
+  const timer=setTimeout(()=>{peer.destroy();fail({type:'tempo esgotado'})},20000),ready=()=>{done=true;clearTimeout(timer);ok(room)};
+  peer.on('error',e=>{if(done)return;clearTimeout(timer);peer.destroy();fail(e)});
   peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()});
   peer.once('open',()=>{
     if(host){peer.on('connection',c=>{
@@ -79,7 +79,7 @@ async function online(create){
   code=create?Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join(''):document.getElementById('cd').value.trim().toUpperCase();
   if(!create&&code.length!==4)return alertBox('Código de 4 letras.');
   myName=n;mode='on';isHost=create;$.innerHTML='<p>Conectando…</p>';
-  try{g=await joinRoom('cah-sanidade-'+code.toLowerCase(),create)}catch(e){mode=null;return alertBox(create?'Não deu para criar a sala. Tente de novo.':'Não achei a sala. Confira o código.')}
+  try{g=await joinRoom('cah-sanidade-'+code.toLowerCase(),create)}catch(e){mode=null;return alertBox((create?'Não deu para criar a sala. Tente de novo.':'Não consegui entrar na sala.')+' (erro: '+(e&&(e.type||e.message))+')')}
   if(create){st={ph:'lobby',pl:[{id:'H',n,sc:0}],h:{},s:{},goal:5,rd:0};g.presence({n,hst:1,s:st})}else g.presence({n});
   g.onPeers(onPeers);onPeers();render();
 }
